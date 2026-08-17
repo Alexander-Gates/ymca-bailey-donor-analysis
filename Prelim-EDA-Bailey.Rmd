@@ -1,0 +1,118 @@
+---
+title: "Bailey Scholar Data Analysis"
+author: "Alexander Gates"
+date: "2026-04-13"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Overview
+
+This analysis explores donor and scholarship data from the YMCA Bailey Scholars program. The dataset covers 2,000+ records including graduation year, degree type, major, scholarship type, and geographic information.
+
+**Note on data censoring:** The original dataset contained personally identifiable information (full names, contact details, addresses) and financial fields (first gift amount, gift dates, gift totals). These columns have been removed from the version used here (`Bailey_Scholars_censored.csv`) to protect donor privacy before publication. As a result, analyses that examined giving behavior by state, scholarship type, and graduation year — which formed a significant portion of the original work — are not reproducible from this file. The findings from those analyses were presented directly to YMCA Bailey leadership and are summarized in the project README.
+
+The sections below cover the structural and demographic analyses that can be reproduced from the censored dataset.
+
+---
+
+# Importing the Data
+
+```{r message=FALSE, warning=FALSE}
+library(tidyverse)
+
+data <- read_csv("Bailey_Scholars_censored.csv")
+glimpse(data)
+```
+
+---
+
+# Scholar Count by Preferred State
+
+Geographic distribution of Bailey Scholars by their preferred state of residence.
+
+```{r}
+data_state <- data %>% 
+  group_by(`Preferred State`) %>% 
+  summarise(count = n()) %>% 
+  arrange(desc(count))
+
+ggplot(data_state, aes(x = reorder(`Preferred State`, -count), y = count)) +
+  geom_bar(stat = "identity", fill = "steelblue") +
+  labs(
+    title = "Bailey Scholars — Count by Preferred State",
+    x = "Preferred State",
+    y = "Count"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+data_state
+```
+
+---
+
+# Scholar Count by Bailey Scholarship Type
+
+Breakdown of scholars by scholarship description (e.g. Scholar, Fellow).
+
+```{r}
+data_description <- data %>%
+  group_by(`Bailey Scholarship Description`) %>% 
+  summarise(count = n()) %>% 
+  arrange(desc(count))
+
+ggplot(data_description, aes(x = reorder(`Bailey Scholarship Description`, -count), y = count)) +
+  geom_bar(stat = "identity", fill = "purple") +
+  labs(
+    title = "Bailey Scholars — Count by Scholarship Type",
+    x = "Scholarship Type",
+    y = "Count"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+data_description
+```
+
+---
+
+# Scholar Count by Graduation Year
+
+Distribution of scholars by graduation year, filtered to 1900 and later to exclude data entry anomalies.
+
+```{r}
+data_grad_year <- data %>%
+  filter(`Graduation Year Description` > 1899) %>%
+  group_by(`Graduation Year Description`) %>%
+  summarise(count = n()) %>%
+  arrange(`Graduation Year Description`)
+
+ggplot(data_grad_year, aes(x = `Graduation Year Description`, y = count)) +
+  geom_bar(stat = "identity", fill = "darkgreen") +
+  labs(
+    title = "Bailey Scholars — Count by Graduation Year",
+    x = "Graduation Year",
+    y = "Count"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+
+data_grad_year %>% arrange(desc(count))
+```
+
+---
+
+# Notes on Removed Analyses
+
+The following sections were present in the original analysis but cannot be reproduced from the censored dataset:
+
+- **Average first gift amount by state** — required `First Gift Amount` (removed for privacy)
+- **Donation conversion rate by state** — required `First Gift Amount` and `First Gift Date`
+- **Average first gift amount by scholarship type** — required `First Gift Amount`
+- **Average first gift amount by graduation year** — required `First Gift Amount`
+
+These analyses identified key donor segments by graduation year, school, and major, and the findings were presented directly to YMCA Bailey organizational leadership.
